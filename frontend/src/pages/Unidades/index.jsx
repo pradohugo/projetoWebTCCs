@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
+import { Pencil, Trash2, Building } from 'lucide-react';
 import unidadeService from '../../services/unidadeService';
 import { useToast }   from '../../hooks/useToast';
 import PageHeader    from '../../components/ui/PageHeader';
@@ -124,7 +125,7 @@ export default function Unidades() {
             {loading ? (
               <tr><td colSpan={4} style={{ padding: 0 }}><SkeletonRow cols={4} rows={5} /></td></tr>
             ) : pg.items.length === 0 ? (
-              <tr><td colSpan={4}><EmptyState icon="🏫" title="Nenhuma unidade encontrada" description="Crie a primeira unidade acadêmica usando o botão acima." /></td></tr>
+              <tr><td colSpan={4}><EmptyState icon={Building} title="Nenhuma unidade encontrada" description="Crie a primeira unidade acadêmica usando o botão acima." /></td></tr>
             ) : pg.items.map((u) => (
               <tr key={u.id}>
                 <td className={s.textSecondary}>{u.id}</td>
@@ -132,8 +133,8 @@ export default function Unidades() {
                 <td><span className={s.textMono}>{u.sigla}</span></td>
                 <td>
                   <div className={s.actions}>
-                    <Button variant="ghost" size="sm" onClick={() => openEdit(u)}>✏️ Editar</Button>
-                    <Button variant="danger" size="sm" onClick={() => setDeleteTarget(u)}>🗑️ Excluir</Button>
+                    <Button variant="ghost" size="sm" onClick={() => openEdit(u)}><Pencil size={14} /> Editar</Button>
+                    <Button variant="danger" size="sm" onClick={() => setDeleteTarget(u)}><Trash2 size={14} /> Excluir</Button>
                   </div>
                 </td>
               </tr>

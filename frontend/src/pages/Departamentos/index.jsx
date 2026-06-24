@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
+import { Pencil, Trash2, Building2 } from 'lucide-react';
 import departamentoService from '../../services/departamentoService';
 import unidadeService      from '../../services/unidadeService';
 import { useToast }        from '../../hooks/useToast';
@@ -99,7 +100,7 @@ export default function Departamentos() {
             {loading ? (
               <tr><td colSpan={5} style={{ padding: 0 }}><SkeletonRow cols={5} rows={5} /></td></tr>
             ) : pg.items.length === 0 ? (
-              <tr><td colSpan={5}><EmptyState icon="🏛️" title="Nenhum departamento encontrado" /></td></tr>
+              <tr><td colSpan={5}><EmptyState icon={Building2} title="Nenhum departamento encontrado" /></td></tr>
             ) : pg.items.map(d => (
               <tr key={d.id}>
                 <td className={s.textSecondary}>{d.id}</td>
@@ -108,8 +109,8 @@ export default function Departamentos() {
                 <td className={s.textSecondary}>{unidadeMap[d.unidade_academica] ?? '—'}</td>
                 <td>
                   <div className={s.actions}>
-                    <Button variant="ghost" size="sm" onClick={() => openEdit(d)}>✏️ Editar</Button>
-                    <Button variant="danger" size="sm" onClick={() => setDeleteTarget(d)}>🗑️ Excluir</Button>
+                    <Button variant="ghost" size="sm" onClick={() => openEdit(d)}><Pencil size={14} /> Editar</Button>
+                    <Button variant="danger" size="sm" onClick={() => setDeleteTarget(d)}><Trash2 size={14} /> Excluir</Button>
                   </div>
                 </td>
               </tr>

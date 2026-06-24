@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useForm } from 'react-hook-form';
+import { Pencil, Trash2, GraduationCap } from 'lucide-react';
 import alunoService  from '../../services/alunoService';
 import cursoService  from '../../services/cursoService';
 import { useToast }  from '../../hooks/useToast';
@@ -98,7 +99,7 @@ export default function Alunos() {
             {loading ? (
               <tr><td colSpan={4} style={{ padding: 0 }}><SkeletonRow cols={4} rows={5} /></td></tr>
             ) : pg.items.length === 0 ? (
-              <tr><td colSpan={4}><EmptyState icon="🎓" title="Nenhum aluno encontrado" /></td></tr>
+              <tr><td colSpan={4}><EmptyState icon={GraduationCap} title="Nenhum aluno encontrado" /></td></tr>
             ) : pg.items.map(a => (
               <tr key={a.id}>
                 <td>
@@ -111,8 +112,8 @@ export default function Alunos() {
                 <td className={s.textSecondary}>{cursoMap[a.curso] ?? '—'}</td>
                 <td>
                   <div className={s.actions}>
-                    <Button variant="ghost" size="sm" onClick={() => openEdit(a)}>✏️ Editar</Button>
-                    <Button variant="danger" size="sm" onClick={() => setDeleteTarget(a)}>🗑️ Excluir</Button>
+                    <Button variant="ghost" size="sm" onClick={() => openEdit(a)}><Pencil size={14} /> Editar</Button>
+                    <Button variant="danger" size="sm" onClick={() => setDeleteTarget(a)}><Trash2 size={14} /> Excluir</Button>
                   </div>
                 </td>
               </tr>

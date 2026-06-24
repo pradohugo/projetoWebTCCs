@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
+import { Pencil, Trash2, Eye, FileText } from 'lucide-react';
 import tccService        from '../../services/tccService';
 import professorService  from '../../services/professorService';
 import alunoService      from '../../services/alunoService';
@@ -211,7 +212,7 @@ export default function TCCs() {
               <tr><td colSpan={7} style={{ padding: 0 }}><SkeletonRow cols={7} rows={5} /></td></tr>
             ) : pg.items.length === 0 ? (
               <tr><td colSpan={7}>
-                <EmptyState icon="📄" title="Nenhum TCC encontrado" description="Cadastre o primeiro trabalho usando o botão acima." />
+                <EmptyState icon={FileText} title="Nenhum TCC encontrado" description="Cadastre o primeiro trabalho usando o botão acima." />
               </td></tr>
             ) : pg.items.map(tcc => {
               const status = STATUS_MAP[tcc.status] ?? { variant: 'neutral', label: tcc.status };
@@ -230,9 +231,9 @@ export default function TCCs() {
                   <td><Badge variant={status.variant} dot>{status.label}</Badge></td>
                   <td>
                     <div className={s.actions}>
-                      <Button variant="ghost" size="sm" onClick={() => navigate(`/tccs/${tcc.id}`)}>🔍 Ver</Button>
-                      <Button variant="ghost" size="sm" onClick={() => openEdit(tcc)}>✏️ Editar</Button>
-                      <Button variant="danger" size="sm" onClick={() => setDeleteTarget(tcc)}>🗑️</Button>
+                      <Button variant="ghost" size="sm" onClick={() => navigate(`/tccs/${tcc.id}`)}><Eye size={14} /> Ver</Button>
+                      <Button variant="ghost" size="sm" onClick={() => openEdit(tcc)}><Pencil size={14} /> Editar</Button>
+                      <Button variant="danger" size="sm" onClick={() => setDeleteTarget(tcc)}><Trash2 size={14} /></Button>
                     </div>
                   </td>
                 </tr>

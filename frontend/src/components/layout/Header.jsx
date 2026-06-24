@@ -1,5 +1,6 @@
 import { useContext } from 'react';
 import { useLocation } from 'react-router-dom';
+import { Menu } from 'lucide-react';
 import { UIContext } from '../../contexts/UIContext';
 import styles from './Header.module.css';
 
@@ -34,7 +35,7 @@ export default function Header() {
         onClick={toggleMobileSidebar}
         aria-label="Abrir menu"
       >
-        ☰
+        <Menu size={20} strokeWidth={2} />
       </button>
 
       {/* Breadcrumb */}

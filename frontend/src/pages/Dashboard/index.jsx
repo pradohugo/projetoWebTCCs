@@ -1,24 +1,28 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import tccService     from '../../services/tccService';
-import alunoService   from '../../services/alunoService';
+import {
+  FileText, GraduationCap, Users, BookOpen,
+  CheckCircle, PenLine, Send, XCircle, AlertCircle,
+} from 'lucide-react';
+import tccService      from '../../services/tccService';
+import alunoService    from '../../services/alunoService';
 import professorService from '../../services/professorService';
-import cursoService   from '../../services/cursoService';
-import StatCard       from '../../components/ui/StatCard';
-import PageHeader     from '../../components/ui/PageHeader';
-import Badge          from '../../components/ui/Badge';
-import SkeletonRow    from '../../components/common/SkeletonRow';
+import cursoService    from '../../services/cursoService';
+import StatCard        from '../../components/ui/StatCard';
+import PageHeader      from '../../components/ui/PageHeader';
+import Badge           from '../../components/ui/Badge';
+import SkeletonRow     from '../../components/common/SkeletonRow';
 import { STATUS_LABELS, TIPO_LABELS } from '../../utils/formatters';
 import styles from './Dashboard.module.css';
 
 const STATUS_VARIANT = { '0': 'neutral', '1': 'info', '2': 'success', '3': 'danger' };
 
 export default function Dashboard() {
-  const [stats, setStats] = useState(null);
-  const [counts, setCounts] = useState({ tccs: 0, alunos: 0, professores: 0, cursos: 0 });
+  const [stats, setStats]       = useState(null);
+  const [counts, setCounts]     = useState({ tccs: 0, alunos: 0, professores: 0, cursos: 0 });
   const [recentTccs, setRecentTccs] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError]   = useState(null);
+  const [loading, setLoading]   = useState(true);
+  const [error, setError]       = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -35,20 +39,15 @@ export default function Dashboard() {
         if (cancelled) return;
         setStats(estatisticas);
         setCounts({
-          tccs:       tccs.length,
-          alunos:     alunos.length,
-          professores:professores.length,
-          cursos:     cursos.length,
+          tccs:        tccs.length,
+          alunos:      alunos.length,
+          professores: professores.length,
+          cursos:      cursos.length,
         });
-        // Últimos 8 TCCs (do fim do array)
         setRecentTccs([...tccs].reverse().slice(0, 8));
       })
-      .catch((err) => {
-        if (!cancelled) setError(err.message);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
+      .catch((err) => { if (!cancelled) setError(err.message); })
+      .finally(() => { if (!cancelled) setLoading(false); });
 
     return () => { cancelled = true; };
   }, []);
@@ -62,42 +61,23 @@ export default function Dashboard() {
 
       {error && (
         <div className={styles.errorBox}>
-          ⚠️ Não foi possível carregar os dados: {error}
+          <AlertCircle size={16} style={{ flexShrink: 0 }} />
+          Não foi possível carregar os dados: {error}
         </div>
       )}
 
       {/* Cards de estatísticas */}
       <div className={styles.statsGrid}>
-        <StatCard icon="📋" label="TCCs Cadastrados"    value={loading ? '…' : counts.tccs}       color="primary" />
-        <StatCard icon="🎓" label="Alunos"              value={loading ? '…' : counts.alunos}     color="info"    />
-        <StatCard icon="👨‍🏫" label="Professores"       value={loading ? '…' : counts.professores} color="success" />
-        <StatCard icon="📚" label="Cursos"              value={loading ? '…' : counts.cursos}     color="warning" />
+        <StatCard icon={FileText}       label="TCCs Cadastrados" value={loading ? '…' : counts.tccs}        color="primary" />
+        <StatCard icon={GraduationCap}  label="Alunos"           value={loading ? '…' : counts.alunos}      color="info"    />
+        <StatCard icon={Users}          label="Professores"       value={loading ? '…' : counts.professores} color="success" />
+        <StatCard icon={BookOpen}       label="Cursos"            value={loading ? '…' : counts.cursos}      color="warning" />
         {stats && (
           <>
-            <StatCard
-              icon="✅"
-              label="TCCs Aprovados"
-              value={stats.por_status?.['Aprovado'] ?? 0}
-              color="success"
-            />
-            <StatCard
-              icon="📝"
-              label="Em Elaboração"
-              value={stats.por_status?.['Em Elaboração'] ?? 0}
-              color="neutral"
-            />
-            <StatCard
-              icon="📤"
-              label="Enviados"
-              value={stats.por_status?.['Enviado'] ?? 0}
-              color="info"
-            />
-            <StatCard
-              icon="❌"
-              label="Reprovados"
-              value={stats.por_status?.['Reprovado'] ?? 0}
-              color="danger"
-            />
+            <StatCard icon={CheckCircle} label="TCCs Aprovados"  value={stats.por_status?.['Aprovado']      ?? 0} color="success" />
+            <StatCard icon={PenLine}     label="Em Elaboração"   value={stats.por_status?.['Em Elaboração'] ?? 0} color="neutral" />
+            <StatCard icon={Send}        label="Enviados"         value={stats.por_status?.['Enviado']       ?? 0} color="info"    />
+            <StatCard icon={XCircle}     label="Reprovados"       value={stats.por_status?.['Reprovado']     ?? 0} color="danger"  />
           </>
         )}
       </div>
