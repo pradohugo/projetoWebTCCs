@@ -2,17 +2,17 @@
 set -e
 
 echo ""
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "  🎓 Gestão de TCCs — Iniciando..."
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”"
+echo "  ðŸŽ“ GestÃ£o de TCCs â€” Iniciando..."
+echo "â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”"
 
-# ─────────────────────────────────────────────────────────────
-# ETAPA 1: Aguardar o PostgreSQL ficar disponível
-# O depends_on do docker-compose já ajuda, mas pode haver
-# uma diferença de milissegundos. Esta espera garante 100%.
-# ─────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ETAPA 1: Aguardar o PostgreSQL ficar disponÃ­vel
+# O depends_on do docker-compose jÃ¡ ajuda, mas pode haver
+# uma diferenÃ§a de milissegundos. Esta espera garante 100%.
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 echo ""
-echo "⏳ [1/4] Aguardando PostgreSQL em '$POSTGRES_HOST:$POSTGRES_PORT'..."
+echo "â³ [1/4] Aguardando PostgreSQL em '$POSTGRES_HOST:$POSTGRES_PORT'..."
 
 python << 'PYEOF'
 import psycopg2, os, time, sys
@@ -30,43 +30,43 @@ for tentativa in range(1, 31):
             port=port,
         )
         conn.close()
-        print(f"  ✅ Banco disponível após {tentativa} tentativa(s)!")
+        print(f"  âœ… Banco disponÃ­vel apÃ³s {tentativa} tentativa(s)!")
         sys.exit(0)
     except psycopg2.OperationalError:
-        print(f"  ↻  Banco ainda não pronto... ({tentativa}/30)")
+        print(f"  â†»  Banco ainda nÃ£o pronto... ({tentativa}/30)")
         time.sleep(1)
 
-print("  ❌ PostgreSQL não ficou disponível em 30 segundos. Abortando.")
+print("  âŒ PostgreSQL nÃ£o ficou disponÃ­vel em 30 segundos. Abortando.")
 sys.exit(1)
 PYEOF
 
-# ─────────────────────────────────────────────────────────────
-# ETAPA 2: Criar migrações para mudanças nos models
-# makemigrations detecta alterações nos models e gera os
-# arquivos de migração automaticamente. É seguro rodar sempre.
-# ─────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ETAPA 2: Criar migraÃ§Ãµes para mudanÃ§as nos models
+# makemigrations detecta alteraÃ§Ãµes nos models e gera os
+# arquivos de migraÃ§Ã£o automaticamente. Ã‰ seguro rodar sempre.
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 echo ""
-echo "⏳ [2/4] Gerando migrações (makemigrations)..."
+echo "â³ [2/4] Gerando migraÃ§Ãµes (makemigrations)..."
 python manage.py makemigrations --noinput
-echo "  ✅ Migrações geradas!"
+echo "  âœ… MigraÃ§Ãµes geradas!"
 
-# ─────────────────────────────────────────────────────────────
-# ETAPA 3: Aplicar migrações ao banco
-# migrate é idempotente: pode rodar toda vez sem problema.
-# ─────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+# ETAPA 3: Aplicar migraÃ§Ãµes ao banco
+# migrate Ã© idempotente: pode rodar toda vez sem problema.
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 echo ""
-echo "⏳ [3/4] Aplicando migrações (migrate)..."
+echo "â³ [3/4] Aplicando migraÃ§Ãµes (migrate)..."
 python manage.py migrate --noinput
-echo "  ✅ Migrações aplicadas!"
+echo "  âœ… MigraÃ§Ãµes aplicadas!"
 
-# ─────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # ETAPA 4: Carregar dados iniciais com load.py
-# Verifica se algum modelo do app 'core' já tem dados.
-# Se SIM → pula (evita duplicatas).
-# Se NÃO → executa load.py.
-# ─────────────────────────────────────────────────────────────
+# Verifica se algum modelo do app 'core' jÃ¡ tem dados.
+# Se SIM â†’ pula (evita duplicatas).
+# Se NÃƒO â†’ executa load.py.
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 echo ""
-echo "⏳ [4/4] Verificando dados iniciais..."
+echo "â³ [4/4] Verificando dados iniciais..."
 
 python << 'PYEOF'
 import os, sys
@@ -78,36 +78,36 @@ django.setup()
 
 from django.apps import apps
 
-# Checa se qualquer modelo do app 'core' já tem registros
+# Checa se qualquer modelo do app 'core' jÃ¡ tem registros
 tem_dados = any(
     model.objects.exists()
     for model in apps.get_app_config('core').get_models()
 )
 
 if tem_dados:
-    print("  ℹ️  Dados já existem no banco. Pulando load.py.")
+    print("  â„¹ï¸  Dados jÃ¡ existem no banco. Pulando load.py.")
 else:
-    print("  📦 Banco vazio detectado. Executando load.py...")
+    print("  ðŸ“¦ Banco vazio detectado. Executando load.py...")
     try:
         with open('load.py', 'r') as f:
             exec(f.read(), {'__name__': '__main__'})
-        print("  ✅ Dados iniciais carregados com sucesso!")
+        print("  âœ… Dados iniciais carregados com sucesso!")
     except FileNotFoundError:
-        print("  ℹ️  Arquivo load.py não encontrado. Pulando.")
+        print("  â„¹ï¸  Arquivo load.py nÃ£o encontrado. Pulando.")
     except Exception as e:
-        print(f"  ❌ Erro ao executar load.py: {e}")
+        print(f"  âŒ Erro ao executar load.py: {e}")
         sys.exit(1)
 PYEOF
 
-# ─────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 # SERVIDOR
 # O "exec" substitui o processo do shell pelo Python,
 # garantindo que Ctrl+C e sinais Docker funcionem corretamente.
-# ─────────────────────────────────────────────────────────────
+# â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 echo ""
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
-echo "  🌐 API rodando em http://localhost:8000"
-echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+echo "â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”"
+echo "  ðŸŒ API rodando em http://localhost:8000"
+echo "â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”â”"
 echo ""
 
 exec python manage.py runserver 0.0.0.0:8000

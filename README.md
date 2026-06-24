@@ -19,7 +19,7 @@ Sistema web para gerenciamento de Trabalhos de Conclusão de Curso (TCCs), com b
 ## Estrutura do projeto
 
 ```
-projeto-gestao-tccs-main/
+projetoWebTCCs/
 ├── core/                   # App Django principal
 │   ├── migrations/
 │   ├── admin.py
@@ -31,6 +31,10 @@ projeto-gestao-tccs-main/
 │   └── views.py
 ├── frontend/               # App React (Vite)
 │   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   ├── services/
+│   │   │   └── api.js      # baseURL aponta para http://localhost:8000/api
 │   │   ├── App.jsx
 │   │   ├── main.jsx
 │   │   └── index.css
@@ -43,9 +47,10 @@ projeto-gestao-tccs-main/
 │   ├── urls.py
 │   ├── asgi.py
 │   └── wsgi.py
+├── .gitattributes          # Garante LF no entrypoint.sh (obrigatório para Docker)
 ├── docker-compose.yml
 ├── Dockerfile              # Backend
-├── entrypoint.sh           # Inicialização automática do backend
+├── entrypoint.sh           # Inicialização automática do backend (deve ter LF, não CRLF)
 ├── load.py                 # Dados iniciais (seed)
 ├── manage.py
 └── requirements.txt
@@ -55,12 +60,14 @@ projeto-gestao-tccs-main/
 
 ## Serviços Docker
 
-| Serviço | Descrição | Porta |
+| Serviço | Descrição | URL |
 |---|---|---|
-| `app-web` | API Django | `localhost:8000` |
-| `frontend` | Interface React | `localhost:5174` |
-| `db` | PostgreSQL 15 | `localhost:5432` |
-| `db-viewer` | Adminer (cliente de banco) | `localhost:8081` |
+| `app-web` | API Django | http://localhost:8000 |
+| `frontend` | Interface React | http://localhost:5174 |
+| `db` | PostgreSQL 15 | (apenas via Adminer ou psql) |
+| `db-viewer` | Adminer (cliente de banco) | http://localhost:8081 |
+
+> **Atenção:** a porta `5432` (PostgreSQL) é um protocolo de banco de dados — não abre no browser. Use o Adminer em `localhost:8081` para inspecionar o banco.
 
 ---
 
@@ -76,8 +83,8 @@ projeto-gestao-tccs-main/
 ### 1. Clone o repositório
 
 ```bash
-git clone <https://github.com/pradohugo/projetoWebTCCs.git>
-cd projeto-gestao-tccs-main
+git clone https://github.com/pradohugo/projetoWebTCCs.git
+cd projetoWebTCCs
 ```
 
 ### 2. Suba os containers
@@ -102,7 +109,37 @@ Na primeira execução, o `entrypoint.sh` executa automaticamente:
 | Painel admin Django | http://localhost:8000/admin/ |
 | Adminer (banco) | http://localhost:8081 |
 
-Para conectar no Adminer, use:
+> **Nota:** `http://localhost:8000/` retorna 404 — isso é esperado. O Django não possui rota na raiz; use `/api/` ou `/admin/`.
+
+### 4. Criar o superusuário do Django Admin (primeira vez)
+
+O `load.py` **não** cria superusuário automaticamente. Execute após os containers subirem:
+
+```bash
+# Cria o usuário
+docker compose exec app-web python manage.py createsuperuser --username admin --email admin@admin.com --noinput
+
+# Define a senha
+docker compose exec app-web python manage.py shell -c "
+from django.contrib.auth.models import User
+u = User.objects.get(username='admin')
+u.set_password('admin123')
+u.save()
+"
+```
+
+Acesse então: **http://localhost:8000/admin/**
+
+| Campo | Valor |
+|---|---|
+| Usuário | `admin` |
+| Senha | `admin123` |
+
+---
+
+## Adminer — acesso ao banco
+
+Para conectar no Adminer (http://localhost:8081):
 
 | Campo | Valor |
 |---|---|
@@ -165,6 +202,38 @@ Os arquivos do backend estão montados como volume no container — qualquer alt
 Os arquivos de `frontend/src/` também são montados como volume. O Vite tem HMR (Hot Module Replacement) ativo — salvar qualquer `.jsx` ou `.css` atualiza o browser instantaneamente.
 
 > **Nota para Windows:** o `vite.config.js` já está configurado com `usePolling: true`, necessário para o hot-reload funcionar corretamente em volumes Docker no Windows.
+
+---
+
+## Atenção — entrypoint.sh e line endings (Windows)
+
+O arquivo `entrypoint.sh` **deve ter line endings Unix (LF)**, não Windows (CRLF). Caso contrário, o container do backend falha com:
+
+```
+exec /app/entrypoint.sh: no such file or directory   # shebang corrompido por CRLF
+exec /app/entrypoint.sh: exec format error           # BOM UTF-8 inserido pelo PowerShell
+```
+
+O `.gitattributes` na raiz do projeto já configura o Git para manter LF nesse arquivo:
+
+```
+entrypoint.sh text eol=lf
+```
+
+Se precisar corrigir manualmente (sem Git), use:
+
+```bash
+python -c "
+with open('entrypoint.sh', 'rb') as f:
+    c = f.read()
+if c.startswith(b'\xef\xbb\xbf'):
+    c = c[3:]
+c = c.replace(b'\r\n', b'\n')
+with open('entrypoint.sh', 'wb') as f:
+    f.write(c)
+print('Corrigido!')
+"
+```
 
 ---
 
