@@ -67,14 +67,11 @@ projetoWebTCCs/
 | `db` | PostgreSQL 15 | (apenas via Adminer ou psql) |
 | `db-viewer` | Adminer (cliente de banco) | http://localhost:8081 |
 
-> **Atenção:** a porta `5432` (PostgreSQL) é um protocolo de banco de dados — não abre no browser. Use o Adminer em `localhost:8081` para inspecionar o banco.
-
 ---
 
 ## Pré-requisitos
 
 - [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado e em execução
-- Windows 11 com WSL2 habilitado (recomendado pelo Docker Desktop)
 
 ---
 
@@ -109,7 +106,7 @@ Na primeira execução, o `entrypoint.sh` executa automaticamente:
 | Painel admin Django | http://localhost:8000/admin/ |
 | Adminer (banco) | http://localhost:8081 |
 
-> **Nota:** `http://localhost:8000/` retorna 404 — isso é esperado. O Django não possui rota na raiz; use `/api/` ou `/admin/`.
+> **Nota:** `http://localhost:8000/` retorna 404 - isso é esperado. O Django não possui rota na raiz; use `/api/` ou `/admin/`.
 
 ### 4. Criar o superusuário do Django Admin (primeira vez)
 
@@ -195,11 +192,11 @@ docker compose exec app-web python manage.py createsuperuser
 
 ### Backend (Django)
 
-Os arquivos do backend estão montados como volume no container — qualquer alteração em `core/`, `tcc_project/` ou outros arquivos Python é recarregada automaticamente pelo `StatReloader` do Django, sem precisar reiniciar o container.
+Os arquivos do backend estão montados como volume no container - qualquer alteração em `core/`, `tcc_project/` ou outros arquivos Python é recarregada automaticamente pelo `StatReloader` do Django, sem precisar reiniciar o container.
 
 ### Frontend (React)
 
-Os arquivos de `frontend/src/` também são montados como volume. O Vite tem HMR (Hot Module Replacement) ativo — salvar qualquer `.jsx` ou `.css` atualiza o browser instantaneamente.
+Os arquivos de `frontend/src/` também são montados como volume. O Vite tem HMR (Hot Module Replacement) ativo - salvar qualquer `.jsx` ou `.css` atualiza o browser instantaneamente.
 
 > **Nota para Windows:** o `vite.config.js` já está configurado com `usePolling: true`, necessário para o hot-reload funcionar corretamente em volumes Docker no Windows.
 
