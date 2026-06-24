@@ -1,5 +1,9 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
+import {
+  Calendar, User, GraduationCap, Tag,
+  FileText, Paperclip, Download, ArrowLeft,
+} from 'lucide-react';
 import tccService       from '../../services/tccService';
 import professorService from '../../services/professorService';
 import alunoService     from '../../services/alunoService';
@@ -67,7 +71,7 @@ export default function TCCDetail() {
       {/* Breadcrumb / Voltar */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-4)' }}>
         <Link to="/tccs" className={styles.backLink}>
-          ← Voltar para TCCs
+          <ArrowLeft size={16} /> Voltar para TCCs
         </Link>
         <Badge variant={status.variant} dot>{status.label}</Badge>
       </div>
@@ -87,8 +91,8 @@ export default function TCCDetail() {
           <Badge variant="info">{TIPO_LABEL[tcc.tipo] ?? tcc.tipo}</Badge>
           <Badge variant="neutral">{tcc.idioma}</Badge>
           {tcc.semestre_letivo_defesa && (
-            <span style={{ fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)' }}>
-              📅 {tcc.semestre_letivo_defesa}
+            <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)' }}>
+              <Calendar size={14} /> {tcc.semestre_letivo_defesa}
             </span>
           )}
         </div>
@@ -97,7 +101,7 @@ export default function TCCDetail() {
       {/* Informações principais */}
       <div className={styles.detailCard}>
         <div className={styles.detailCardHeader}>
-          <span style={{ fontSize: '18px' }}>👤</span>
+          <User size={18} />
           <span className={styles.detailCardTitle}>Autoria e Orientação</span>
         </div>
         <div className={styles.detailCardBody}>
@@ -123,7 +127,7 @@ export default function TCCDetail() {
       {/* Banca Examinadora */}
       <div className={styles.detailCard}>
         <div className={styles.detailCardHeader}>
-          <span style={{ fontSize: '18px' }}>🎓</span>
+          <GraduationCap size={18} />
           <span className={styles.detailCardTitle}>Banca Examinadora</span>
         </div>
         <div className={styles.detailCardBody}>
@@ -148,7 +152,7 @@ export default function TCCDetail() {
       {keywords.length > 0 && (
         <div className={styles.detailCard}>
           <div className={styles.detailCardHeader}>
-            <span style={{ fontSize: '18px' }}>🏷️</span>
+            <Tag size={18} />
             <span className={styles.detailCardTitle}>Palavras-chave</span>
           </div>
           <div className={styles.detailCardBody}>
@@ -165,7 +169,7 @@ export default function TCCDetail() {
       {tcc.resumo && (
         <div className={styles.detailCard}>
           <div className={styles.detailCardHeader}>
-            <span style={{ fontSize: '18px' }}>📝</span>
+            <FileText size={18} />
             <span className={styles.detailCardTitle}>Resumo</span>
           </div>
           <div className={styles.detailCardBody}>
@@ -178,7 +182,7 @@ export default function TCCDetail() {
       {tcc.arquivo && (
         <div className={styles.detailCard}>
           <div className={styles.detailCardHeader}>
-            <span style={{ fontSize: '18px' }}>📎</span>
+            <Paperclip size={18} />
             <span className={styles.detailCardTitle}>Arquivo</span>
           </div>
           <div className={styles.detailCardBody}>
@@ -186,9 +190,9 @@ export default function TCCDetail() {
               href={tcc.arquivo}
               target="_blank"
               rel="noreferrer"
-              style={{ color: 'var(--color-primary)', fontWeight: 500, fontSize: 'var(--font-size-sm)' }}
+              style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', color: 'var(--color-primary)', fontWeight: 500, fontSize: 'var(--font-size-sm)' }}
             >
-              📥 Baixar arquivo do TCC
+              <Download size={14} /> Baixar arquivo do TCC
             </a>
           </div>
         </div>
@@ -196,7 +200,9 @@ export default function TCCDetail() {
 
       {/* Ações */}
       <div style={{ display: 'flex', gap: 'var(--space-3)' }}>
-        <Button variant="secondary" onClick={() => navigate('/tccs')}>← Voltar</Button>
+        <Button variant="secondary" onClick={() => navigate('/tccs')}>
+          <ArrowLeft size={16} /> Voltar
+        </Button>
       </div>
     </div>
   );
