@@ -4,6 +4,10 @@ import {
   FileText, GraduationCap, Users, BookOpen,
   CheckCircle, PenLine, Send, XCircle, AlertCircle,
 } from 'lucide-react';
+import {
+  PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid,
+} from 'recharts';
 import tccService      from '../../services/tccService';
 import alunoService    from '../../services/alunoService';
 import professorService from '../../services/professorService';
@@ -15,7 +19,32 @@ import SkeletonRow     from '../../components/common/SkeletonRow';
 import { STATUS_LABELS, TIPO_LABELS } from '../../utils/formatters';
 import styles from './Dashboard.module.css';
 
+
 const STATUS_VARIANT = { '0': 'neutral', '1': 'info', '2': 'success', '3': 'danger' };
+
+const CHART_COLORS = ['#6366f1', '#22d3ee', '#a3e635', '#f472b6', '#fb923c', '#facc15', '#34d399'];
+
+/** Converte { key: count } → [{ name, value }] */
+function objToData(obj = {}) {
+  return Object.entries(obj).map(([name, value]) => ({ name, value }));
+}
+
+const CustomTooltip = ({ active, payload }) => {
+  if (!active || !payload?.length) return null;
+  return (
+    <div style={{
+      background: 'var(--color-surface)',
+      border: '1px solid var(--color-border)',
+      borderRadius: '8px',
+      padding: '8px 12px',
+      fontSize: '13px',
+      color: 'var(--color-text-primary)',
+      boxShadow: '0 4px 12px rgba(0,0,0,0.15)',
+    }}>
+      <strong>{payload[0].name}</strong>: {payload[0].value}
+    </div>
+  );
+};
 
 export default function Dashboard() {
   const [stats, setStats]       = useState(null);
@@ -52,6 +81,11 @@ export default function Dashboard() {
     return () => { cancelled = true; };
   }, []);
 
+  /* Dados dos gráficos derivados de stats */
+  const statusData   = stats ? objToData(stats.por_status)   : [];
+  const tipoData     = stats ? objToData(stats.por_tipo)     : [];
+  const semestreData = stats ? objToData(stats.por_semestre) : [];
+
   return (
     <div>
       <PageHeader
@@ -82,7 +116,77 @@ export default function Dashboard() {
         )}
       </div>
 
-      {/* Tabela TCCs recentes */}
+      {/* ── Gráficos ──────────────────────────────────────── */}
+      <div className={styles.chartsGrid}>
+
+        {/* Pizza — Distribuição por Status */}
+        <div className={styles.chartCard}>
+          <h3 className={styles.chartTitle}>Distribuição por Status</h3>
+          {statusData.length === 0 ? (
+            <div className={styles.chartEmpty}>Sem dados</div>
+          ) : (
+            <ResponsiveContainer width="100%" height={220}>
+              <PieChart>
+                <Pie
+                  data={statusData}
+                  cx="50%" cy="50%"
+                  outerRadius={80}
+                  dataKey="value"
+                  label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                  labelLine={false}
+                >
+                  {statusData.map((_, i) => (
+                    <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
+                  ))}
+                </Pie>
+                <Tooltip content={<CustomTooltip />} />
+              </PieChart>
+            </ResponsiveContainer>
+          )}
+        </div>
+
+        {/* Barras — TCCs por Tipo */}
+        <div className={styles.chartCard}>
+          <h3 className={styles.chartTitle}>TCCs por Tipo</h3>
+          {tipoData.length === 0 ? (
+            <div className={styles.chartEmpty}>Sem dados</div>
+          ) : (
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={tipoData} layout="vertical" margin={{ left: 8, right: 24 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" horizontal={false} />
+                <XAxis type="number" tick={{ fontSize: 12, fill: 'var(--color-text-tertiary)' }} />
+                <YAxis type="category" dataKey="name" width={90} tick={{ fontSize: 12, fill: 'var(--color-text-secondary)' }} />
+                <Tooltip content={<CustomTooltip />} cursor={{ fill: 'var(--color-surface-2)' }} />
+                <Bar dataKey="value" radius={[0, 6, 6, 0]}>
+                  {tipoData.map((_, i) => (
+                    <Cell key={i} fill={CHART_COLORS[i % CHART_COLORS.length]} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </div>
+
+        {/* Barras — TCCs por Semestre */}
+        <div className={styles.chartCard}>
+          <h3 className={styles.chartTitle}>TCCs por Semestre</h3>
+          {semestreData.length === 0 ? (
+            <div className={styles.chartEmpty}>Sem dados</div>
+          ) : (
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={semestreData} margin={{ left: 8, right: 8 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'var(--color-text-tertiary)' }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: 'var(--color-text-tertiary)' }} />
+                <Tooltip content={<CustomTooltip />} cursor={{ fill: 'var(--color-surface-2)' }} />
+                <Bar dataKey="value" fill={CHART_COLORS[0]} radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          )}
+        </div>
+
+      </div>
+
       <div className={styles.section}>
         <div className={styles.sectionHeader}>
           <h2 className={styles.sectionTitle}>Últimos TCCs Cadastrados</h2>

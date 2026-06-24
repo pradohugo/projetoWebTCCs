@@ -1,43 +1,43 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { Pencil, Trash2, Eye, FileText } from 'lucide-react';
-import tccService        from '../../services/tccService';
-import professorService  from '../../services/professorService';
-import alunoService      from '../../services/alunoService';
-import { useToast }      from '../../hooks/useToast';
+import { Pencil, Trash2, Eye, FileText, Download } from 'lucide-react';
+import tccService from '../../services/tccService';
+import professorService from '../../services/professorService';
+import alunoService from '../../services/alunoService';
+import { useToast } from '../../hooks/useToast';
 import { usePagination } from '../../hooks/usePagination';
-import PageHeader   from '../../components/ui/PageHeader';
-import Badge        from '../../components/ui/Badge';
-import Button       from '../../components/common/Button';
-import Input        from '../../components/common/Input';
-import Select       from '../../components/common/Select';
-import Textarea     from '../../components/common/Textarea';
-import Modal        from '../../components/common/Modal';
+import PageHeader from '../../components/ui/PageHeader';
+import Badge from '../../components/ui/Badge';
+import Button from '../../components/common/Button';
+import Input from '../../components/common/Input';
+import Select from '../../components/common/Select';
+import Textarea from '../../components/common/Textarea';
+import Modal from '../../components/common/Modal';
 import ConfirmDialog from '../../components/common/ConfirmDialog';
-import SearchBar    from '../../components/common/SearchBar';
-import SkeletonRow  from '../../components/common/SkeletonRow';
-import EmptyState   from '../../components/common/EmptyState';
-import Pagination   from '../../components/common/Pagination';
+import SearchBar from '../../components/common/SearchBar';
+import SkeletonRow from '../../components/common/SkeletonRow';
+import EmptyState from '../../components/common/EmptyState';
+import Pagination from '../../components/common/Pagination';
 import s from '../../styles/crud.module.css';
 import styles from './TCCs.module.css';
 
 const STATUS_MAP = {
-  'Em Elaboração': { variant: 'neutral',  label: 'Em Elaboração' },
-  'Enviado':       { variant: 'info',     label: 'Enviado' },
-  'Aprovado':      { variant: 'success',  label: 'Aprovado' },
-  'Reprovado':     { variant: 'danger',   label: 'Reprovado' },
+  'Em Elaboração': { variant: 'neutral', label: 'Em Elaboração' },
+  'Enviado': { variant: 'info', label: 'Enviado' },
+  'Aprovado': { variant: 'success', label: 'Aprovado' },
+  'Reprovado': { variant: 'danger', label: 'Reprovado' },
 };
 
 const TIPO_MAP = {
   'Monografia': 'Monografia',
-  'Relatorio':  'Relatório',
-  'Artigo':     'Artigo',
+  'Relatorio': 'Relatório',
+  'Artigo': 'Artigo',
 };
 
 const IDIOMA_MAP = {
   'Português': 'Português',
-  'Inglês':    'Inglês',
+  'Inglês': 'Inglês',
 };
 
 const DEFAULT = {
@@ -49,30 +49,31 @@ const DEFAULT = {
 };
 
 export default function TCCs() {
-  const toast     = useToast();
-  const navigate  = useNavigate();
+  const toast = useToast();
+  const navigate = useNavigate();
 
-  const [tccs, setTccs]         = useState([]);
-  const [profs, setProfs]       = useState([]);
-  const [alunos, setAlunos]     = useState([]);
-  const [loading, setLoading]   = useState(true);
-  const [saving, setSaving]     = useState(false);
+  const [tccs, setTccs] = useState([]);
+  const [profs, setProfs] = useState([]);
+  const [alunos, setAlunos] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
-  const [search, setSearch]     = useState('');
+  const [search, setSearch] = useState('');
   const [filterStatus, setFilterStatus] = useState('');
-  const [modalOpen, setModalOpen]   = useState(false);
-  const [selected, setSelected]     = useState(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [selected, setSelected] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
+  const fileInputRef = useRef(null);
 
   const { register, handleSubmit, reset, formState: { errors } } = useForm();
 
   /* ---- Maps para lookup rápido ---- */
-  const profMap  = useMemo(() => Object.fromEntries(profs.map(p  => [p.id, p.nome])),  [profs]);
+  const profMap = useMemo(() => Object.fromEntries(profs.map(p => [p.id, p.nome])), [profs]);
   const alunoMap = useMemo(() => Object.fromEntries(alunos.map(a => [a.id, a.nome])), [alunos]);
 
   const filtered = useMemo(() => {
     let list = tccs;
-    if (search)       list = list.filter(t => t.titulo.toLowerCase().includes(search.toLowerCase()));
+    if (search) list = list.filter(t => t.titulo.toLowerCase().includes(search.toLowerCase()));
     if (filterStatus) list = list.filter(t => t.status === filterStatus);
     return list;
   }, [tccs, search, filterStatus]);
@@ -92,42 +93,50 @@ export default function TCCs() {
   function openCreate() {
     setSelected(null);
     reset(DEFAULT);
+    if (fileInputRef.current) fileInputRef.current.value = '';
     setModalOpen(true);
   }
 
   function openEdit(tcc) {
     setSelected(tcc);
     reset({
-      titulo:                 tcc.titulo,
-      resumo:                 tcc.resumo,
-      palavras_chave:         tcc.palavras_chave,
-      tipo:                   tcc.tipo,
-      idioma:                 tcc.idioma,
-      status:                 tcc.status,
+      titulo: tcc.titulo,
+      resumo: tcc.resumo,
+      palavras_chave: tcc.palavras_chave,
+      tipo: tcc.tipo,
+      idioma: tcc.idioma,
+      status: tcc.status,
       semestre_letivo_defesa: tcc.semestre_letivo_defesa,
-      aluno:                  tcc.aluno,
-      orientador:             tcc.orientador,
-      coorientador:           tcc.coorientador ?? '',
-      presidente:             tcc.presidente,
-      primeiro_membro:        tcc.primeiro_membro,
-      segundo_membro:         tcc.segundo_membro,
+      aluno: tcc.aluno,
+      orientador: tcc.orientador,
+      coorientador: tcc.coorientador ?? '',
+      presidente: tcc.presidente,
+      primeiro_membro: tcc.primeiro_membro,
+      segundo_membro: tcc.segundo_membro,
     });
+    if (fileInputRef.current) fileInputRef.current.value = '';
     setModalOpen(true);
   }
 
-  function closeModal() { setModalOpen(false); setSelected(null); }
+  function closeModal() {
+    setModalOpen(false);
+    setSelected(null);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  }
 
   async function onSubmit(data) {
     setSaving(true);
     try {
+      const file = fileInputRef.current?.files?.[0] ?? null;
       const payload = {
         ...data,
-        aluno:           Number(data.aluno),
-        orientador:      Number(data.orientador),
-        coorientador:    data.coorientador ? Number(data.coorientador) : null,
-        presidente:      Number(data.presidente),
+        aluno: Number(data.aluno),
+        orientador: Number(data.orientador),
+        coorientador: data.coorientador ? Number(data.coorientador) : null,
+        presidente: Number(data.presidente),
         primeiro_membro: Number(data.primeiro_membro),
-        segundo_membro:  Number(data.segundo_membro),
+        segundo_membro: Number(data.segundo_membro),
+        ...(file ? { arquivo: file } : {}),
       };
       if (selected) {
         await tccService.atualizar(selected.id, payload);
@@ -233,6 +242,11 @@ export default function TCCs() {
                     <div className={s.actions}>
                       <Button variant="ghost" size="sm" onClick={() => navigate(`/tccs/${tcc.id}`)}><Eye size={14} /> Ver</Button>
                       <Button variant="ghost" size="sm" onClick={() => openEdit(tcc)}><Pencil size={14} /> Editar</Button>
+                      {tcc.arquivo && (
+                        <a href={tcc.arquivo} target="_blank" rel="noreferrer" style={{ textDecoration: 'none' }}>
+                          <Button variant="ghost" size="sm"><Download size={14} /> PDF</Button>
+                        </a>
+                      )}
                       <Button variant="danger" size="sm" onClick={() => setDeleteTarget(tcc)}><Trash2 size={14} /></Button>
                     </div>
                   </td>
@@ -351,6 +365,41 @@ export default function TCCs() {
               error={errors.resumo?.message}
               {...register('resumo')}
             />
+
+            {/* Upload de PDF */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
+              <label style={{ fontSize: 'var(--font-size-sm)', fontWeight: 'var(--font-weight-medium)', color: 'var(--color-text-primary)' }}>
+                Arquivo PDF
+              </label>
+              {selected?.arquivo && (
+                <a
+                  href={selected.arquivo}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-primary-600)', display: 'flex', alignItems: 'center', gap: '4px' }}
+                >
+                  <Download size={12} /> PDF atual já enviado - clique para visualizar
+                </a>
+              )}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".pdf,application/pdf"
+                style={{
+                  fontSize: 'var(--font-size-sm)',
+                  color: 'var(--color-text-primary)',
+                  border: '1px solid var(--color-border)',
+                  borderRadius: 'var(--radius-md)',
+                  padding: 'var(--space-2) var(--space-3)',
+                  background: 'var(--color-surface)',
+                  cursor: 'pointer',
+                  width: '100%',
+                }}
+              />
+              <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-tertiary)' }}>
+                {selected ? 'Deixe em branco para manter o arquivo atual.' : 'Opcional - envie o PDF do trabalho.'}
+              </span>
+            </div>
           </div>
         </form>
       </Modal>
