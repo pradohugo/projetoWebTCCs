@@ -76,7 +76,7 @@ projeto-gestao-tccs-main/
 ### 1. Clone o repositório
 
 ```bash
-git clone <url-do-repositorio>
+git clone <https://github.com/pradohugo/projetoWebTCCs.git>
 cd projeto-gestao-tccs-main
 ```
 
