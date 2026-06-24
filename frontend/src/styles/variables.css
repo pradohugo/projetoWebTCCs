@@ -5,6 +5,10 @@
 
 :root {
   /* --- Cores Primárias --- */
+  --color-primary:        #4F46E5;
+  --color-primary-hover:  #4338CA;
+  --color-primary-soft:   #EEF2FF;
+  --color-primary-border: #C7D2FE;
   --color-primary-50:  #EEF2FF;
   --color-primary-100: #E0E7FF;
   --color-primary-200: #C7D2FE;

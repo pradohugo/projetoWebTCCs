@@ -1,10 +1,16 @@
-function App() {
-  return (
-    <div className="app">
-      <h1>Gestão de TCCs</h1>
-      <p>Frontend React rodando com Vite + Docker 🚀</p>
-    </div>
-  )
-}
+import { BrowserRouter } from 'react-router-dom';
+import { ToastProvider } from './contexts/ToastContext';
+import { UIProvider }    from './contexts/UIContext';
+import AppRoutes         from './routes/AppRoutes';
 
-export default App
+export default function App() {
+  return (
+    <BrowserRouter>
+      <UIProvider>
+        <ToastProvider>
+          <AppRoutes />
+        </ToastProvider>
+      </UIProvider>
+    </BrowserRouter>
+  );
+}
