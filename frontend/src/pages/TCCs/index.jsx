@@ -23,26 +23,27 @@ import s from '../../styles/crud.module.css';
 import styles from './TCCs.module.css';
 
 const STATUS_MAP = {
-  'Em Elaboração': { variant: 'neutral', label: 'Em Elaboração' },
-  'Enviado': { variant: 'info', label: 'Enviado' },
-  'Aprovado': { variant: 'success', label: 'Aprovado' },
-  'Reprovado': { variant: 'danger', label: 'Reprovado' },
+  '0': { variant: 'neutral', label: 'Em Elaboração' },
+  '1': { variant: 'info', label: 'Enviado' },
+  '2': { variant: 'success', label: 'Aprovado' },
+  '3': { variant: 'danger', label: 'Reprovado' },
 };
 
 const TIPO_MAP = {
-  'Monografia': 'Monografia',
-  'Relatorio': 'Relatório',
-  'Artigo': 'Artigo',
+  'MONOGRAFIA': 'Monografia',
+  'RELATORIO_ESTAGIO': 'Relatório de Estágio',
+  'RELATORIO_TECNICO': 'Relatório Técnico',
+  'ARTIGO': 'Artigo',
 };
 
 const IDIOMA_MAP = {
-  'Português': 'Português',
-  'Inglês': 'Inglês',
+  'PT': 'Português',
+  'EN': 'Inglês',
 };
 
 const DEFAULT = {
   titulo: '', resumo: '', palavras_chave: '',
-  tipo: 'Monografia', idioma: 'Português', status: 'Em Elaboração',
+  tipo: 'MONOGRAFIA', idioma: 'PT', status: '0',
   semestre_letivo_defesa: '',
   aluno: '', orientador: '', coorientador: '',
   presidente: '', primeiro_membro: '', segundo_membro: '',
@@ -74,7 +75,7 @@ export default function TCCs() {
   const filtered = useMemo(() => {
     let list = tccs;
     if (search) list = list.filter(t => t.titulo.toLowerCase().includes(search.toLowerCase()));
-    if (filterStatus) list = list.filter(t => t.status === filterStatus);
+    if (filterStatus) list = list.filter(t => String(t.status) === filterStatus);
     return list;
   }, [tccs, search, filterStatus]);
 
@@ -197,8 +198,8 @@ export default function TCCs() {
             }}
           >
             <option value="">Todos os status</option>
-            {Object.keys(STATUS_MAP).map(k => (
-              <option key={k} value={k}>{STATUS_MAP[k].label}</option>
+            {Object.entries(STATUS_MAP).map(([code, { label }]) => (
+              <option key={code} value={code}>{label}</option>
             ))}
           </select>
           <span className={s.count}>{filtered.length} resultado(s)</span>
@@ -224,18 +225,18 @@ export default function TCCs() {
                 <EmptyState icon={FileText} title="Nenhum TCC encontrado" description="Cadastre o primeiro trabalho usando o botão acima." />
               </td></tr>
             ) : pg.items.map(tcc => {
-              const status = STATUS_MAP[tcc.status] ?? { variant: 'neutral', label: tcc.status };
+              const status = STATUS_MAP[String(tcc.status)] ?? { variant: 'neutral', label: tcc.status };
               return (
                 <tr key={tcc.id}>
                   <td>
                     <div className={styles.titleCell}>
                       <span className={styles.titleText} title={tcc.titulo}>{tcc.titulo}</span>
-                      <span className={styles.meta}>{IDIOMA_MAP[tcc.idioma] ?? tcc.idioma}</span>
+                      <span className={styles.meta}>{IDIOMA_MAP[tcc.idioma] ?? tcc.idioma_display ?? tcc.idioma}</span>
                     </div>
                   </td>
                   <td className={s.textSecondary}>{alunoMap[tcc.aluno] ?? '—'}</td>
                   <td className={s.textSecondary}>{profMap[tcc.orientador] ?? '—'}</td>
-                  <td><span className={s.textMono}>{TIPO_MAP[tcc.tipo] ?? tcc.tipo}</span></td>
+                  <td><span className={s.textMono}>{TIPO_MAP[tcc.tipo] ?? tcc.tipo_display ?? tcc.tipo}</span></td>
                   <td className={s.textSecondary}>{tcc.semestre_letivo_defesa || '—'}</td>
                   <td><Badge variant={status.variant} dot>{status.label}</Badge></td>
                   <td>
@@ -292,15 +293,15 @@ export default function TCCs() {
             <div className={s.formGrid}>
               <Select label="Tipo" required error={errors.tipo?.message}
                 {...register('tipo', { required: 'Tipo é obrigatório' })}>
-                {Object.entries(TIPO_MAP).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                {Object.entries(TIPO_MAP).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
               </Select>
               <Select label="Idioma" required error={errors.idioma?.message}
                 {...register('idioma', { required: 'Idioma é obrigatório' })}>
-                {Object.entries(IDIOMA_MAP).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                {Object.entries(IDIOMA_MAP).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
               </Select>
               <Select label="Status" required error={errors.status?.message}
                 {...register('status', { required: 'Status é obrigatório' })}>
-                {Object.keys(STATUS_MAP).map(k => <option key={k} value={k}>{STATUS_MAP[k].label}</option>)}
+                {Object.entries(STATUS_MAP).map(([code, { label }]) => <option key={code} value={code}>{label}</option>)}
               </Select>
               <Input
                 label="Semestre Letivo de Defesa"
@@ -352,18 +353,20 @@ export default function TCCs() {
             {/* Palavras-chave */}
             <Input
               label="Palavras-chave"
+              required
               placeholder="Ex: machine learning, redes neurais, python"
               error={errors.palavras_chave?.message}
-              {...register('palavras_chave')}
+              {...register('palavras_chave', { required: 'Palavras-chave são obrigatórias' })}
             />
 
             {/* Resumo */}
             <Textarea
               label="Resumo"
+              required
               placeholder="Escreva um resumo do trabalho…"
               rows={5}
               error={errors.resumo?.message}
-              {...register('resumo')}
+              {...register('resumo', { required: 'Resumo é obrigatório' })}
             />
 
             {/* Upload de PDF */}

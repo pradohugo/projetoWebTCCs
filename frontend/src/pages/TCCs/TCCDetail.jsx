@@ -14,13 +14,20 @@ import LoadingSpinner from '../../components/common/LoadingSpinner';
 import styles from './TCCs.module.css';
 
 const STATUS_MAP = {
-  'Em Elaboração': { variant: 'neutral',  label: 'Em Elaboração' },
-  'Enviado':       { variant: 'info',     label: 'Enviado' },
-  'Aprovado':      { variant: 'success',  label: 'Aprovado' },
-  'Reprovado':     { variant: 'danger',   label: 'Reprovado' },
+  '0': { variant: 'neutral',  label: 'Em Elaboração' },
+  '1': { variant: 'info',     label: 'Enviado' },
+  '2': { variant: 'success',  label: 'Aprovado' },
+  '3': { variant: 'danger',   label: 'Reprovado' },
 };
 
-const TIPO_LABEL = { Monografia: 'Monografia', Relatorio: 'Relatório', Artigo: 'Artigo' };
+const TIPO_LABEL = {
+  MONOGRAFIA: 'Monografia',
+  RELATORIO_ESTAGIO: 'Relatório de Estágio',
+  RELATORIO_TECNICO: 'Relatório Técnico',
+  ARTIGO: 'Artigo',
+};
+
+const IDIOMA_LABEL = { PT: 'Português', EN: 'Inglês' };
 
 export default function TCCDetail() {
   const { id } = useParams();
@@ -61,7 +68,7 @@ export default function TCCDetail() {
 
   if (!tcc) return null;
 
-  const status = STATUS_MAP[tcc.status] ?? { variant: 'neutral', label: tcc.status };
+  const status = STATUS_MAP[String(tcc.status)] ?? { variant: 'neutral', label: tcc.status };
   const keywords = tcc.palavras_chave
     ? tcc.palavras_chave.split(',').map(k => k.trim()).filter(Boolean)
     : [];
@@ -88,8 +95,8 @@ export default function TCCDetail() {
           {tcc.titulo}
         </h1>
         <div style={{ display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap', alignItems: 'center' }}>
-          <Badge variant="info">{TIPO_LABEL[tcc.tipo] ?? tcc.tipo}</Badge>
-          <Badge variant="neutral">{tcc.idioma}</Badge>
+          <Badge variant="info">{TIPO_LABEL[tcc.tipo] ?? tcc.tipo_display ?? tcc.tipo}</Badge>
+          <Badge variant="neutral">{IDIOMA_LABEL[tcc.idioma] ?? tcc.idioma_display ?? tcc.idioma}</Badge>
           {tcc.semestre_letivo_defesa && (
             <span style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-1)', fontSize: 'var(--font-size-sm)', color: 'var(--color-text-secondary)' }}>
               <Calendar size={14} /> {tcc.semestre_letivo_defesa}
